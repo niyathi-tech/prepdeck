@@ -23,7 +23,6 @@ model User {
   @@map("users")
 }
 
-/// Topics can nest: JavaScript -> Closures
 model Topic {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
@@ -61,7 +60,6 @@ model Note {
   @@map("notes")
 }
 
-/// Scheduling fields follow a simplified SM-2 (see src/lib/sm2.ts)
 model Card {
   id           String   @id @default(cuid())
   userId       String   @map("user_id")
@@ -92,7 +90,7 @@ enum Rating {
   easy
 }
 
-/// Append-only log of every review: powers streaks, stats and mastery charts
+// Never updated, only inserted. Streaks and stats are computed from this.
 model Review {
   id             String   @id @default(cuid())
   cardId         String   @map("card_id")
