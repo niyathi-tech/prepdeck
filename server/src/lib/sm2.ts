@@ -75,3 +75,12 @@ export function schedule(state: CardState, rating: Rating, now: Date = new Date(
     }
   }
 }
+
+export function previewIntervals(state: CardState): Record<Rating, number> {
+  return {
+    again: schedule(state, 'again').intervalDays,
+    hard: schedule(state, 'hard').intervalDays,
+    good: schedule(state, 'good').intervalDays,
+    easy: schedule(state, 'easy').intervalDays,
+  };
+}

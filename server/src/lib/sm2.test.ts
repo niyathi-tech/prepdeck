@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_EASE, newCardState, schedule, type CardState } from './sm2.js';
+import { MIN_EASE, newCardState, previewIntervals, schedule, type CardState } from './sm2.js';
 
 const NOW = new Date('2026-12-01T09:00:00Z');
 const daysFromNow = (d: number) => new Date(NOW.getTime() + d * 86_400_000);
@@ -68,5 +68,10 @@ describe('schedule (simplified SM-2)', () => {
       expect(state.intervalDays).toBeGreaterThan(previous);
       previous = state.intervalDays;
     }
+  });
+
+  it('previews the next interval for every rating', () => {
+    const state: CardState = { ease: 2.5, intervalDays: 3, repetitions: 2 };
+    expect(previewIntervals(state)).toEqual({ again: 0, hard: 4, good: 8, easy: 10 });
   });
 });
