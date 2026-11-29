@@ -1,37 +1,44 @@
 import cookieParser from 'cookie-parser';
-import cors from 'cors';
 import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
+import { ZodError } from 'zod';
+import { authRouter } from './auth/auth.routes.js';
 import { prisma } from './db.js';
 import { env } from './env.js';
 
 export function createApp() {
   const app = express();
 
+  // In production requests come through Vercel's proxy, then Render's load balancer.
+  // Trusting both hops gives the real client IP, which the login rate limiter needs.
+  if (env.NODE_ENV === 'production') app.set('trust proxy', 2);
+
   app.use(helmet());
-  app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
   app.get('/health', (_req, res) => {
-    res.json({ status: 'ok', time: new Date().toISOString() });
+    res.json({ status: 'ok' });
   });
 
-  // Confirms the API can reach Postgres (Neon)
   app.get('/health/db', async (_req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ status: 'ok', database: 'connected' });
   });
 
-  // Routes to add next: /auth, /topics, /notes, /cards, /review, /stats
+  app.use('/auth', authRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err instanceof ZodError) {
+      res.status(400).json({ error: err.issues[0]?.message ?? 'Invalid input' });
+      return;
+    }
     console.error(err);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ error: 'Something went wrong' });
   };
   app.use(errorHandler);
 
