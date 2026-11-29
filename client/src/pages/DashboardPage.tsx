@@ -1,19 +1,49 @@
 import { Link } from 'react-router';
 import { useMe } from '../auth/useAuth';
+import { useDueCount } from '../review/useReview';
+import Loader from '../components/Loader';
 
 export default function DashboardPage() {
   const { data: user } = useMe();
+  const { data: dueCount } = useDueCount();
 
   return (
-    <section>
-      <h1 className="text-3xl font-semibold">Hi, {user?.name}</h1>
-      <p className="mt-2 text-ink-muted">Organise what you're studying into topics first.</p>
-      <Link
-        to="/topics"
-        className="mt-6 inline-block rounded-lg bg-moss px-5 py-2.5 font-medium text-white hover:bg-moss-dark"
-      >
-        Go to topics
-      </Link>
+    <section className="max-w-2xl">
+      <h1 className="text-4xl">Hi, {user?.name}</h1>
+
+      {dueCount === undefined ? (
+        <Loader compact label="Checking what's due" />
+      ) : dueCount > 0 ? (
+        <p className="mt-3 text-lg text-ink-muted">
+          {dueCount} {dueCount === 1 ? 'card is' : 'cards are'} ready for practice today. Cards you
+          know well come back less often.
+        </p>
+      ) : (
+        <p className="mt-3 text-lg text-ink-muted">
+          Nothing due today. Write a note and turn the key points into cards.
+        </p>
+      )}
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        {!!dueCount && (
+          <Link
+            to="/practice"
+            className="rounded-lg bg-moss px-5 py-3 font-medium text-white hover:bg-moss-dark"
+          >
+            Start practice
+          </Link>
+        )}
+        <Link
+          to="/topics"
+          className={
+            dueCount
+              ? 'rounded-lg border border-edge px-5 py-3 font-medium hover:bg-moss-50'
+              : 'rounded-lg bg-moss px-5 py-3 font-medium text-white hover:bg-moss-dark'
+          }
+        >
+          Go to topics
+        </Link>
+      </div>
     </section>
   );
 }

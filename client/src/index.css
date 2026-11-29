@@ -22,6 +22,18 @@
   --color-blush-100: #f3dde2;
   --color-rust: #9c3f2b;
   --color-rust-dark: #7d3222;
+
+  --animate-sway: sway 2.4s ease-in-out infinite;
+
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-5deg);
+    }
+    50% {
+      transform: rotate(5deg);
+    }
+  }
 }
 
 @layer base {

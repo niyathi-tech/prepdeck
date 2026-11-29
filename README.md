@@ -13,8 +13,8 @@ I built it for my own interview prep and use it every day.
 - [x] Sign up, log in, log out, plus a one-click demo account
 - [x] Nested topics (JavaScript → Closures): add, rename, delete
 - [x] Markdown notes with live preview, code highlighting and autosave
-- [ ] Flashcards, including "make card from selected text"
-- [ ] Daily review session (Again / Hard / Good / Easy, keyboard shortcuts)
+- [x] Flashcards, including "make card from selected text"
+- [x] Daily practice with spaced repetition (Again / Hard / Good / Easy, keyboard shortcuts)
 - [ ] Dashboard: cards due, streak, mastery per topic
 - [ ] Search across notes and cards
 - [ ] Public read-only decks with share links
@@ -43,17 +43,22 @@ prepdeck/
 │       ├── components/       layout, route guard, form field
 │       ├── pages/            AuthPage, DashboardPage, TopicsPage, NotePage
 │       ├── notes/            note list, Markdown preview, hooks
+│       ├── cards/            card list and form
+│       ├── review/           review queue hooks
 │       ├── topics/           topic tree, hooks, name form
 │       └── lib/api.ts
 └── server/
     ├── prisma/
     │   ├── schema.prisma
-    │   └── seed.ts           demo account with sample JavaScript cards
+    │   └── migrations/
     └── src/
         ├── app.ts
         ├── auth/             routes, session cookie, requireAuth
         ├── topics/           CRUD routes, cycle check (+ tests)
         ├── notes/            CRUD routes
+        ├── cards/            CRUD routes
+        ├── review/           due queue, rating, review log
+        ├── demo/             per-visitor demo accounts
         └── lib/sm2.ts        scheduler (+ tests)
 ```
 
@@ -81,8 +86,7 @@ npm install
 
 cp server/.env.example server/.env   # add your Neon connection string and a JWT secret
 
-npm run db:migrate --workspace server -- --name init
-npm run db:seed --workspace server
+npm run db:migrate --workspace server
 
 npm run dev
 ```
@@ -106,4 +110,4 @@ Open http://localhost:5173 and click **Try the demo**, or create an account.
 - **A review log table.** Every review is stored, so stats come from history instead of counters that can drift.
 - **Cookie auth behind a same-origin proxy.** The client calls `/api` on its own domain. Vite proxies it in dev and Vercel rewrites it in production. The session cookie is then first-party, so browsers that block third-party cookies don't break login, and there's no CORS to configure.
 - **Same error for wrong email and wrong password**, so the login form can't be used to check who has an account.
-- **The demo account can't log in with a password.** It only opens through the demo button, and `npm run db:seed` resets it.
+- **A fresh demo for every visitor.** "Try the demo" creates a private copy with sample cards, so nobody can mess it up for anyone else. Copies older than a day are deleted the next time someone starts a demo, so no cron job is needed.

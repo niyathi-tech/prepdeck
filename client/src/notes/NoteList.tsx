@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import EmptyState from '../components/EmptyState';
 import { useCreateNote, useNotes } from './useNotes';
+import Loader from '../components/Loader';
 
 export default function NoteList({ topicId }: { topicId: string }) {
   const notes = useNotes(topicId);
@@ -40,7 +41,7 @@ export default function NoteList({ topicId }: { topicId: string }) {
       </form>
       {createNote.error && <p className="mt-1 text-base text-rust">{createNote.error.message}</p>}
 
-      {notes.isPending && <p className="mt-6 text-base text-ink-muted">Loading notes…</p>}
+      {notes.isPending && <Loader compact label="Loading notes" />}
       {notes.data?.length === 0 && (
         <div className="mt-6">
           <EmptyState>No notes here yet. Add your first one above.</EmptyState>

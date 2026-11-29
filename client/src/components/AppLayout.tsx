@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { useLogout, useMe } from '../auth/useAuth';
+import { useDueCount } from '../review/useReview';
 import Sprout from './Sprout';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -8,6 +9,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export default function AppLayout() {
   const { data: user } = useMe();
   const logout = useLogout();
+  const { data: dueCount } = useDueCount();
 
   return (
     <div className="min-h-screen bg-lichen">
@@ -33,6 +35,15 @@ export default function AppLayout() {
               </NavLink>
               <NavLink to="/topics" className={navLinkClass}>
                 Topics
+              </NavLink>
+              <NavLink to="/practice" className={navLinkClass}>
+                Practice
+                {!!dueCount && (
+                  <span className="ml-1.5 rounded-full bg-blush-100 px-2 py-0.5 text-sm text-blush">
+                    {dueCount}
+                    <span className="sr-only"> cards due</span>
+                  </span>
+                )}
               </NavLink>
             </nav>
           </div>

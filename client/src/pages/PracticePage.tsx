@@ -1,0 +1,211 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import EmptyState from '../components/EmptyState';
+import Loader from '../components/Loader';
+import Sprout from '../components/Sprout';
+import Markdown, { InlineMarkdown } from '../notes/Markdown';
+import {
+  formatInterval,
+  useRateCard,
+  useReviewSession,
+  type QueueCard,
+  type Rating,
+} from '../review/useReview';
+
+const RATINGS: { rating: Rating; label: string; key: string }[] = [
+  { rating: 'again', label: 'Again', key: '1' },
+  { rating: 'hard', label: 'Hard', key: '2' },
+  { rating: 'good', label: 'Good', key: '3' },
+  { rating: 'easy', label: 'Easy', key: '4' },
+];
+
+export default function PracticePage() {
+  const session = useReviewSession();
+
+  if (session.isPending) return <Loader label="Getting your cards ready" />;
+  if (session.isError) return <p className="text-rust">{session.error.message}</p>;
+
+  if (session.data.cards.length === 0) {
+    return (
+      <EmptyState>
+        Nothing due right now. New cards show up here as soon as you add them.
+      </EmptyState>
+    );
+  }
+
+  return <PracticeSession initialCards={session.data.cards} />;
+}
+
+function PracticeSession({ initialCards }: { initialCards: QueueCard[] }) {
+  const queryClient = useQueryClient();
+  const rateCard = useRateCard();
+  const [queue, setQueue] = useState(initialCards);
+  const [revealed, setRevealed] = useState(false);
+  const [doneCount, setDoneCount] = useState(0);
+  const [showIntro, setShowIntro] = useState(() => !readIntroDismissed());
+
+  const card = queue[0];
+
+  function rate(rating: Rating) {
+    if (!card) return;
+    rateCard.mutate({ cardId: card.id, rating });
+
+    // "Again" cards come back at the end of this session
+    setQueue(([current, ...rest]) =>
+      rating === 'again' && current ? [...rest, { ...current, nextIntervals: null }] : rest,
+    );
+    setRevealed(false);
+    setDoneCount((count) => count + 1);
+  }
+
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea')) return;
+
+      if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
+        event.preventDefault();
+        setRevealed(true);
+        return;
+      }
+
+      const match = RATINGS.find((r) => r.key === event.key);
+      if (revealed && match) rate(match.rating);
+    }
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  });
+
+  useEffect(() => {
+    if (!card) queryClient.invalidateQueries({ queryKey: ['review', 'count'] });
+  }, [card, queryClient]);
+
+  if (!card) {
+    return (
+      <div className="mx-auto max-w-xl text-center">
+        <Sprout className="mx-auto h-20 w-20" />
+        <h1 className="mt-6 text-4xl">All done for today</h1>
+        <p className="mt-3 text-ink-muted">
+          You went through {doneCount} {doneCount === 1 ? 'card' : 'cards'}. See you tomorrow.
+        </p>
+        <Link
+          to="/"
+          className="mt-8 inline-block rounded-lg bg-moss px-5 py-3 font-medium text-white hover:bg-moss-dark"
+        >
+          Back to dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      {showIntro && (
+        <div className="mb-6 rounded-2xl bg-blush-50 p-5">
+          <h2 className="font-semibold">How practice works</h2>
+          <p className="mt-2 text-ink-muted">
+            Read the question and answer it in your head. Show the answer, then rate how well you
+            knew it. Cards you know well come back after longer gaps; ones you miss come back soon.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setShowIntro(false);
+              saveIntroDismissed();
+            }}
+            className="mt-3 font-medium text-blush hover:underline"
+          >
+            Got it
+          </button>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between text-ink-muted">
+        <span>{card.topicName}</span>
+        <span>{queue.length} left</span>
+      </div>
+
+      <article
+        aria-live="polite"
+        className="mt-4 min-h-[18rem] rounded-2xl border border-line bg-surface p-8"
+      >
+        <h1 className="text-3xl leading-snug">
+          <InlineMarkdown>{card.front}</InlineMarkdown>
+        </h1>
+        {revealed && (
+          <div className="mt-6 border-t border-line pt-6">
+            <Markdown>{card.back}</Markdown>
+          </div>
+        )}
+      </article>
+
+      {rateCard.isError && (
+        <p role="alert" className="mt-4 text-rust">
+          Your last answer didn't save. Check your connection; the next one will try again.
+        </p>
+      )}
+
+      <div className="mt-6">
+        {revealed ? (
+          <>
+            <p className="mb-3 text-center text-ink-muted">How well did you know it?</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {RATINGS.map(({ rating, label, key }) => (
+                <button
+                  key={rating}
+                  type="button"
+                  onClick={() => rate(rating)}
+                  className={`rounded-xl border px-4 py-3 text-center ${
+                    rating === 'again'
+                      ? 'border-line bg-surface hover:bg-blush-50'
+                      : rating === 'good'
+                        ? 'border-moss bg-moss text-white hover:bg-moss-dark'
+                        : 'border-line bg-surface hover:bg-moss-50'
+                  }`}
+                >
+                  <span className="block font-medium">{label}</span>
+                  <span
+                    className={`block text-sm ${rating === 'good' ? 'text-moss-50' : 'text-ink-muted'}`}
+                  >
+                    {card.nextIntervals ? formatInterval(card.nextIntervals[rating]) : `Key ${key}`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRevealed(true)}
+            className="w-full rounded-xl bg-moss px-5 py-4 font-medium text-white hover:bg-moss-dark"
+          >
+            Show answer
+          </button>
+        )}
+        <p className="mt-4 text-center text-sm text-ink-muted">
+          Space shows the answer. Keys 1 to 4 rate it.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const INTRO_KEY = 'prepdeck:practice-intro-dismissed';
+
+// Storage can be unavailable (private mode, blocked cookies); the intro just shows again then
+function readIntroDismissed() {
+  try {
+    return localStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveIntroDismissed() {
+  try {
+    localStorage.setItem(INTRO_KEY, '1');
+  } catch {
+    // ignore
+  }
+}

@@ -11,3 +11,23 @@ export default function Markdown({ children }: { children: string }) {
     </div>
   );
 }
+
+// For one-line text like card questions: keeps `code` and emphasis, drops block elements
+export function InlineMarkdown({ children }: { children: string }) {
+  return (
+    <ReactMarkdown
+      allowedElements={['p', 'code', 'strong', 'em']}
+      unwrapDisallowed
+      components={{
+        p: ({ children }) => <>{children}</>,
+        code: ({ children }) => (
+          <code className="rounded bg-lichen px-1.5 font-mono text-[0.85em] text-bark">
+            {children}
+          </code>
+        ),
+      }}
+    >
+      {children}
+    </ReactMarkdown>
+  );
+}

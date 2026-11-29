@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import CardList from '../cards/CardList';
 import EmptyState from '../components/EmptyState';
 import NoteList from '../notes/NoteList';
 import { buildTree, topicPath } from '../topics/buildTree';
 import TopicNameForm from '../topics/TopicNameForm';
 import TopicTree from '../topics/TopicTree';
 import { useCreateTopic, useDeleteTopic, useTopics, type Topic } from '../topics/useTopics';
+import Loader from '../components/Loader';
 
 export default function TopicsPage() {
   const { topicId } = useParams();
@@ -15,7 +17,7 @@ export default function TopicsPage() {
   const deleteTopic = useDeleteTopic();
   const [addingRoot, setAddingRoot] = useState(false);
 
-  if (topics.isPending) return <p className="text-ink-muted">Loading topics…</p>;
+  if (topics.isPending) return <Loader label="Loading topics" />;
   if (topics.isError) return <p className="text-rust">{topics.error.message}</p>;
 
   const tree = buildTree(topics.data);
@@ -110,15 +112,22 @@ function TopicDetails({
         {plural(topic._count.notes, 'note')}, {plural(topic._count.cards, 'card')}
       </p>
 
-      <div className="mt-8">
+      <section aria-labelledby="notes-heading" className="mt-10">
+        <h2 id="notes-heading" className="mb-4 font-serif text-xl font-semibold">
+          Notes
+        </h2>
         <NoteList topicId={topic.id} />
+      </section>
+
+      <div className="mt-12">
+        <CardList topicId={topic.id} />
       </div>
 
       <button
         type="button"
         onClick={onDelete}
         disabled={deleting}
-        className="mt-8 text-base text-rust hover:text-rust-dark disabled:opacity-50"
+        className="mt-12 text-base text-rust hover:text-rust-dark disabled:opacity-50"
       >
         Delete topic
       </button>

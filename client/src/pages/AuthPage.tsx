@@ -41,7 +41,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         <h1 className="mt-8 text-4xl">{isRegister ? 'Start your deck' : 'Welcome back'}</h1>
         <p className="mt-2 text-ink-muted">
           {isRegister
-            ? 'Notes and flashcards for interview prep, reviewed a little each day.'
+            ? 'Notes and flashcards for interview prep, practised a little each day.'
             : 'Pick up where you left off.'}
         </p>
 

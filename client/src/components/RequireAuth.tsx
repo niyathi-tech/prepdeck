@@ -1,16 +1,13 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe } from '../auth/useAuth';
+import Loader from './Loader';
 
 export default function RequireAuth() {
   const me = useMe();
   const location = useLocation();
 
   if (me.isPending) {
-    return (
-      <p role="status" className="p-8 text-ink-muted">
-        Loading… the free server can take up to a minute to wake up.
-      </p>
-    );
+    return <Loader fullScreen />;
   }
 
   if (me.isError) {
