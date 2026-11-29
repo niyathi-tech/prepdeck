@@ -1,24 +1,10 @@
-/**
- * Simplified SM-2 spaced-repetition scheduler.
- *
- * Pure function: no I/O, no clock unless you pass one. Easy to unit test and to explain.
- *
- *   again -> relearn: reset streak, show again in 10 minutes, ease -0.20
- *   hard  -> grow interval slowly (x1.2), ease -0.15
- *   good  -> 1 day, then 3 days, then interval x ease
- *   easy  -> like good but x1.3 (and at least one day more), ease +0.15
- *
- * Ease never drops below 1.3, so a card you struggle with still eventually spaces out.
- */
+// Simplified SM-2. Rules are in the README table.
 
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
 
 export interface CardState {
-  /** Growth multiplier for the interval. New cards start at 2.5. */
   ease: number;
-  /** Days until the next review. 0 = new or relearning. */
-  intervalDays: number;
-  /** Consecutive successful reviews. */
+  intervalDays: number; // 0 = new or relearning
   repetitions: number;
 }
 
