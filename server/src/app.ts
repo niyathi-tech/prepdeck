@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 import { authRouter } from './auth/auth.routes.js';
 import { prisma } from './db.js';
 import { env } from './env.js';
+import { notesRouter } from './notes/notes.routes.js';
 import { topicsRouter } from './topics/topics.routes.js';
 
 export function createApp() {
@@ -29,6 +30,7 @@ export function createApp() {
 
   app.use('/auth', authRouter);
   app.use('/topics', topicsRouter);
+  app.use('/notes', notesRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
