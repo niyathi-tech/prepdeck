@@ -4,16 +4,13 @@
 
 An interview-prep notebook. Write notes by topic, turn the key points into flashcards, and review them on a spaced-repetition schedule that adapts to how well you remember each card.
 
-I built it for my own interview preparation, and I use it every day.
+I built it for my own interview prep and use it every day.
 
-> **Status:** Day 1 — project skeleton, database schema, scheduling algorithm with tests, CI.
-
-## Features (roadmap)
+## Features
 
 - [x] Database schema: users, topics, notes, cards, reviews
 - [x] Spaced-repetition scheduler (simplified SM-2) with unit tests
-- [x] CI: lint, type check, tests and build on every push
-- [ ] Email/password auth with httpOnly cookie + demo login
+- [x] Sign up, log in, log out, plus a one-click demo account
 - [ ] Nested topics (JavaScript → Closures)
 - [ ] Markdown notes with live preview and code highlighting
 - [ ] Flashcards, including "make card from selected text"
@@ -26,82 +23,83 @@ I built it for my own interview preparation, and I use it every day.
 
 ## Tech stack
 
-| Layer    | Choice                                                         |
-| -------- | -------------------------------------------------------------- |
+| Layer    | Choice                                                             |
+| -------- | ------------------------------------------------------------------ |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind |
-| Backend  | Node, Express 5, TypeScript, Zod                               |
-| Database | PostgreSQL (Neon) via Prisma                                   |
-| Testing  | Vitest (unit), Playwright (end-to-end, planned)                |
-| CI       | GitHub Actions                                                 |
-| Hosting  | Vercel (client), Render (API), Neon (database)                 |
+| Backend  | Node, Express 5, TypeScript, Zod                                   |
+| Database | PostgreSQL (Neon) via Prisma                                       |
+| Auth     | bcrypt + JWT in an httpOnly cookie, rate-limited                   |
+| Testing  | Vitest                                                             |
+| Hosting  | Vercel (client), Render (API), Neon (database)                     |
 
 ## Project structure
 
 ```
 prepdeck/
-├── client/                 React app (Vite)
+├── client/
+│   ├── vercel.json           /api proxy + SPA fallback
 │   └── src/
-│       ├── App.tsx
-│       └── lib/api.ts      fetch wrapper (sends auth cookie)
-├── server/                 Express API
-│   ├── prisma/
-│   │   └── schema.prisma   data model
-│   └── src/
-│       ├── app.ts          middleware + routes
-│       ├── env.ts          validated environment variables
-│       ├── db.ts           Prisma client
-│       └── lib/sm2.ts      spaced-repetition scheduler (+ tests)
-└── .github/workflows/ci.yml
+│       ├── auth/useAuth.ts   current user, login/register/demo/logout
+│       ├── components/       layout, route guard, form field
+│       ├── pages/            AuthPage, DashboardPage
+│       └── lib/api.ts
+└── server/
+    ├── prisma/
+    │   ├── schema.prisma
+    │   └── seed.ts           demo account with sample JavaScript cards
+    └── src/
+        ├── app.ts
+        ├── auth/             routes, session cookie, requireAuth
+        └── lib/sm2.ts        scheduler (+ tests)
 ```
 
 ## How the scheduler works
 
 Each card stores an `ease` (starts at 2.5), an `intervalDays` and a `repetitions` count. After each review:
 
-| Rating | Next review                                       | Ease  |
-| ------ | ------------------------------------------------- | ----- |
-| Again  | in 10 minutes; streak resets                      | −0.20 |
-| Hard   | current interval × 1.2 (at least 1 day)           | −0.15 |
-| Good   | 1 day → 3 days → interval × ease                  | —     |
-| Easy   | like Good × 1.3 (and at least one more day)       | +0.15 |
+| Rating | Next review                                 | Ease  |
+| ------ | ------------------------------------------- | ----- |
+| Again  | in 10 minutes, streak resets                | −0.20 |
+| Hard   | current interval × 1.2 (at least 1 day)     | −0.15 |
+| Good   | 1 day → 3 days → interval × ease            | —     |
+| Easy   | like Good × 1.3 (and at least one more day) | +0.15 |
 
-Ease never drops below 1.3. The scheduler is a pure function (`server/src/lib/sm2.ts`), which keeps it easy to test and to reason about.
+Ease never goes below 1.3. Answering Good every time gives 1 → 3 → 8 → 20 → 50 days.
 
-## Getting started
+## Running it locally
 
-**Requirements:** Node 22+, a free [Neon](https://neon.com) Postgres database.
+You need Node 22+ and a free [Neon](https://neon.com) database.
 
 ```bash
 git clone https://github.com/niyathi-ramesh/prepdeck.git
 cd prepdeck
 npm install
 
-# Environment variables
-cp server/.env.example server/.env          # paste your Neon connection string + a JWT secret
-cp client/.env.example client/.env.local
+cp server/.env.example server/.env   # add your Neon connection string and a JWT secret
 
-# Create the database tables
 npm run db:migrate --workspace server -- --name init
+npm run db:seed --workspace server
 
-# Run API (http://localhost:4000) and client (http://localhost:5173)
 npm run dev
 ```
 
-Open http://localhost:5173. The status card should show **API online** and **Database connected**.
+Open http://localhost:5173 and click **Try the demo**, or create an account.
 
 ## Scripts
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm run dev`       | API + client in watch mode            |
-| `npm test`          | Unit tests                            |
-| `npm run lint`      | ESLint (client + server)              |
-| `npm run typecheck` | TypeScript checks                     |
-| `npm run build`     | Production builds                     |
+| Command             | What it does               |
+| ------------------- | -------------------------- |
+| `npm run dev`       | API + client in watch mode |
+| `npm test`          | Unit tests                 |
+| `npm run lint`      | ESLint                     |
+| `npm run typecheck` | TypeScript                 |
+| `npm run build`     | Production builds          |
 
 ## Decisions and trade-offs
 
-- **Postgres over MongoDB:** the data is relational (users → topics → notes → cards → reviews), and stats like streaks and mastery are simple SQL aggregations.
-- **Own SM-2 implementation instead of a library:** it's about 60 lines, fully tested, and I can tune it (e.g. the 10-minute relearn step).
-- **Review log table:** every review is stored, so stats are derived from history instead of being kept as counters that can drift.
-- **Cookie-based auth (planned):** an httpOnly cookie keeps the token away from JavaScript, which reduces XSS risk compared to localStorage.
+- **Postgres over MongoDB.** The data is relational (users → topics → notes → cards → reviews), and stats like streaks are simple SQL.
+- **My own SM-2 instead of a library.** It's about 60 lines, tested, and easy to tune.
+- **A review log table.** Every review is stored, so stats come from history instead of counters that can drift.
+- **Cookie auth behind a same-origin proxy.** The client calls `/api` on its own domain. Vite proxies it in dev and Vercel rewrites it in production. The session cookie is then first-party, so browsers that block third-party cookies don't break login, and there's no CORS to configure.
+- **Same error for wrong email and wrong password**, so the login form can't be used to check who has an account.
+- **The demo account can't log in with a password.** It only opens through the demo button, and `npm run db:seed` resets it.
