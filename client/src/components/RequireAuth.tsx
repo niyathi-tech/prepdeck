@@ -7,14 +7,18 @@ export default function RequireAuth() {
 
   if (me.isPending) {
     return (
-      <p className="p-8 text-gray-500">
+      <p role="status" className="p-8 text-ink-muted">
         Loading… the free server can take up to a minute to wake up.
       </p>
     );
   }
 
   if (me.isError) {
-    return <p className="p-8 text-red-600">Can't reach the server right now. Try again shortly.</p>;
+    return (
+      <p role="alert" className="p-8 text-rust">
+        Can't reach the server right now. Try again shortly.
+      </p>
+    );
   }
 
   if (!me.data) {

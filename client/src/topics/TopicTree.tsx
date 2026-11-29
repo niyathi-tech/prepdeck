@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
+import { PencilIcon, PlusIcon } from '../components/icons';
 import type { TopicNode } from './buildTree';
 import TopicNameForm from './TopicNameForm';
 import { useCreateTopic, useRenameTopic } from './useTopics';
 
 export default function TopicTree({ nodes }: { nodes: TopicNode[] }) {
   return (
-    <ul className="space-y-0.5">
+    <ul className="space-y-1">
       {nodes.map((node) => (
         <TopicItem key={node.id} node={node} />
       ))}
@@ -34,33 +35,33 @@ function TopicItem({ node }: { node: TopicNode }) {
           onSave={(name) => renameTopic.mutate({ id: node.id, name }, { onSuccess: stopEditing })}
         />
       ) : (
-        <div className="group flex items-center gap-1">
+        <div className="group flex items-center gap-2">
           <NavLink
             to={`/topics/${node.id}`}
             className={({ isActive }) =>
-              `flex-1 truncate rounded px-2 py-1 text-sm ${
-                isActive ? 'bg-gray-900 text-white' : 'hover:bg-gray-100'
+              `min-w-0 flex-1 truncate rounded-lg px-3 py-2 ${
+                isActive ? 'bg-blush-100 font-medium text-blush' : 'hover:bg-moss-50'
               }`
             }
           >
             {node.name}
           </NavLink>
-          <div className="hidden gap-0.5 group-focus-within:flex group-hover:flex">
+          <div className="flex shrink-0 gap-1 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
             <IconButton
               label={`Add a subtopic to ${node.name}`}
               onClick={() => setEditing('add-child')}
             >
-              +
+              <PlusIcon />
             </IconButton>
             <IconButton label={`Rename ${node.name}`} onClick={() => setEditing('rename')}>
-              ✎
+              <PencilIcon className="h-[18px] w-[18px]" />
             </IconButton>
           </div>
         </div>
       )}
 
       {showChildren && (
-        <div className="ml-3 border-l border-gray-200 pl-2">
+        <div className="ml-4 border-l border-line pl-3">
           {editing === 'add-child' && (
             <TopicNameForm
               placeholder="Subtopic name"
@@ -94,7 +95,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="h-6 w-6 rounded text-sm text-gray-500 hover:bg-gray-200 hover:text-gray-900"
+      className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted hover:bg-moss-100 hover:text-ink"
     >
       {children}
     </button>

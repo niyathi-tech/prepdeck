@@ -6,11 +6,11 @@ export default function DashboardPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold">Hi, {user?.name}</h1>
-      <p className="mt-2 text-gray-600">Organise what you're studying into topics first.</p>
+      <h1 className="text-3xl font-semibold">Hi, {user?.name}</h1>
+      <p className="mt-2 text-ink-muted">Organise what you're studying into topics first.</p>
       <Link
         to="/topics"
-        className="mt-6 inline-block rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-700"
+        className="mt-6 inline-block rounded-lg bg-moss px-5 py-2.5 font-medium text-white hover:bg-moss-dark"
       >
         Go to topics
       </Link>

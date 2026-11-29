@@ -1,2 +1,122 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Literata', Georgia, serif;
+
+  --color-lichen: #edf0e8;
+  --color-surface: #fafbf7;
+  --color-ink: #262b23;
+  --color-ink-muted: #596154;
+  --color-moss: #4a6644;
+  --color-moss-dark: #3a5235;
+  --color-moss-50: #e1e7db;
+  --color-moss-100: #d2dbcb;
+  --color-edge: #8b9485;
+  --color-line: #d5dace;
+  --color-bark: #7a5a41;
+  --color-bark-100: #eee5da;
+  --color-blush: #8e4459;
+  --color-blush-50: #faeef0;
+  --color-blush-100: #f3dde2;
+  --color-rust: #9c3f2b;
+  --color-rust-dark: #7d3222;
+}
+
+@layer base {
+  html {
+    font-size: 106.25%;
+    background-color: var(--color-lichen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-blush-100);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+/* Code highlighting in the app's palette; every colour passes WCAG AA on the code background */
+.hljs {
+  background: transparent;
+  color: var(--color-ink);
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-type {
+  color: var(--color-blush);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-name,
+.hljs-section {
+  color: var(--color-moss-dark);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #3d5a80;
+}
+.hljs-built_in,
+.hljs-symbol,
+.hljs-meta,
+.hljs-deletion {
+  color: var(--color-bark);
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_ {
+  color: var(--color-moss);
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}

@@ -1,22 +1,33 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { useLogout, useMe } from '../auth/useAuth';
+import Sprout from './Sprout';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? 'font-medium text-gray-900' : 'text-gray-600 hover:text-gray-900';
+  isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink';
 
 export default function AppLayout() {
   const { data: user } = useMe();
   const logout = useLogout();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-6">
-            <Link to="/" className="text-lg font-bold">
+    <div className="min-h-screen bg-lichen">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-8">
+            <Link
+              to="/"
+              className="flex items-center gap-2 font-serif text-2xl font-semibold text-moss"
+            >
+              <Sprout className="h-8 w-8" />
               PrepDeck
             </Link>
-            <nav className="flex gap-4 text-sm">
+            <nav aria-label="Main" className="flex gap-6 text-base">
               <NavLink to="/" end className={navLinkClass}>
                 Dashboard
               </NavLink>
@@ -26,16 +37,16 @@ export default function AppLayout() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-6 text-base">
             {user?.isDemo && (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">Demo</span>
+              <span className="rounded-full bg-blush-100 px-3 py-1 text-blush">Demo</span>
             )}
-            <span className="text-gray-600">{user?.name}</span>
+            {!user?.isDemo && <span className="text-ink-muted">{user?.name}</span>}
             <button
               type="button"
               onClick={() => logout.mutate()}
               disabled={logout.isPending}
-              className="text-gray-600 hover:text-gray-900"
+              className="text-ink-muted hover:text-ink"
             >
               Log out
             </button>
@@ -43,7 +54,7 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main id="main" className="mx-auto max-w-6xl px-6 py-14">
         <Outlet />
       </main>
     </div>

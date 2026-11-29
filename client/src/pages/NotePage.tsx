@@ -9,8 +9,8 @@ export default function NotePage() {
   const { noteId = '' } = useParams();
   const note = useNote(noteId);
 
-  if (note.isPending) return <p className="text-gray-500">Loading note…</p>;
-  if (note.isError) return <p className="text-red-600">{note.error.message}</p>;
+  if (note.isPending) return <p className="text-ink-muted">Loading note…</p>;
+  if (note.isError) return <p className="text-rust">{note.error.message}</p>;
 
   return <NoteEditor key={note.data.id} note={note.data} />;
 }
@@ -46,17 +46,19 @@ function NoteEditor({ note }: { note: Note }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between text-sm">
-        <Link to={`/topics/${note.topicId}`} className="text-gray-600 hover:text-gray-900">
+      <div className="flex items-center justify-between text-base">
+        <Link to={`/topics/${note.topicId}`} className="text-ink-muted hover:text-ink">
           ← Back to topic
         </Link>
-        <div className="flex items-center gap-4">
-          <span className={saveNote.isError ? 'text-red-600' : 'text-gray-500'}>{status}</span>
+        <div className="flex items-center gap-6">
+          <span role="status" className={saveNote.isError ? 'text-rust' : 'text-ink-muted'}>
+            {status}
+          </span>
           <button
             type="button"
             onClick={handleDelete}
             disabled={deleteNote.isPending}
-            className="text-red-600 hover:text-red-800 disabled:opacity-50"
+            className="text-rust hover:text-rust-dark disabled:opacity-50"
           >
             Delete
           </button>
@@ -68,23 +70,23 @@ function NoteEditor({ note }: { note: Note }) {
         onChange={(e) => setTitle(e.target.value)}
         aria-label="Note title"
         maxLength={120}
-        className="mt-4 w-full bg-transparent text-2xl font-bold focus:outline-none"
+        className="mt-6 w-full bg-transparent font-serif text-4xl font-semibold"
       />
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           aria-label="Note content (Markdown)"
           placeholder={'Write in Markdown.\n\n```js\n// code blocks get highlighted\n```'}
           spellCheck
-          className="min-h-[60vh] w-full resize-y rounded-md border border-gray-300 p-4 font-mono text-sm focus:border-gray-900 focus:outline-none"
+          className="min-h-[60vh] w-full resize-y rounded-xl border border-edge bg-surface p-6 font-mono text-base"
         />
-        <div className="min-h-[60vh] rounded-md border border-gray-200 bg-white p-4">
+        <div className="min-h-[60vh] rounded-xl border border-line bg-surface p-6">
           {content.trim() ? (
             <Markdown>{content}</Markdown>
           ) : (
-            <p className="text-sm text-gray-400">Preview shows up here.</p>
+            <p className="text-base text-ink-muted">Preview shows up here.</p>
           )}
         </div>
       </div>

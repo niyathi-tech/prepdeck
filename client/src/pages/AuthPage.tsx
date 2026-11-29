@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useDemoLogin, useLogin, useMe, useRegister } from '../auth/useAuth';
 import Field from '../components/Field';
+import Sprout from '../components/Sprout';
 
 type Mode = 'login' | 'register';
 
@@ -31,14 +32,20 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
-      <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-bold tracking-tight">PrepDeck</h1>
-        <p className="mt-2 text-gray-600">
-          {isRegister ? 'Create your account' : 'Log in to keep studying'}
+    <main className="flex min-h-screen items-center justify-center bg-lichen px-6">
+      <div className="w-full max-w-md">
+        <p className="flex items-center gap-2 font-serif text-3xl font-semibold text-moss">
+          <Sprout className="h-11 w-11" />
+          PrepDeck
+        </p>
+        <h1 className="mt-8 text-4xl">{isRegister ? 'Start your deck' : 'Welcome back'}</h1>
+        <p className="mt-2 text-ink-muted">
+          {isRegister
+            ? 'Notes and flashcards for interview prep, reviewed a little each day.'
+            : 'Pick up where you left off.'}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           {isRegister && (
             <Field
               label="Name"
@@ -67,7 +74,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           />
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-base text-rust">
               {error.message}
             </p>
           )}
@@ -75,7 +82,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-moss px-5 py-2.5 font-medium text-white hover:bg-moss-dark disabled:opacity-50"
           >
             {isRegister ? 'Sign up' : 'Log in'}
           </button>
@@ -85,23 +92,23 @@ export default function AuthPage({ mode }: { mode: Mode }) {
           type="button"
           onClick={() => demo.mutate()}
           disabled={busy}
-          className="mt-3 w-full rounded-md border border-gray-300 px-4 py-2 font-medium hover:bg-gray-100 disabled:opacity-50"
+          className="mt-3 w-full rounded-lg border border-edge px-5 py-2.5 font-medium hover:bg-moss-50 disabled:opacity-50"
         >
           Try the demo
         </button>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-base text-ink-muted">
           {isRegister ? (
             <>
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-gray-900 underline">
+              <Link to="/login" className="font-medium text-ink underline">
                 Log in
               </Link>
             </>
           ) : (
             <>
               New here?{' '}
-              <Link to="/signup" className="font-medium text-gray-900 underline">
+              <Link to="/signup" className="font-medium text-ink underline">
                 Create an account
               </Link>
             </>

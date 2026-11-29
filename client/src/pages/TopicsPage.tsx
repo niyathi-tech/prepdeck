@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import EmptyState from '../components/EmptyState';
 import NoteList from '../notes/NoteList';
 import { buildTree, topicPath } from '../topics/buildTree';
 import TopicNameForm from '../topics/TopicNameForm';
@@ -14,8 +15,8 @@ export default function TopicsPage() {
   const deleteTopic = useDeleteTopic();
   const [addingRoot, setAddingRoot] = useState(false);
 
-  if (topics.isPending) return <p className="text-gray-500">Loading topics…</p>;
-  if (topics.isError) return <p className="text-red-600">{topics.error.message}</p>;
+  if (topics.isPending) return <p className="text-ink-muted">Loading topics…</p>;
+  if (topics.isError) return <p className="text-rust">{topics.error.message}</p>;
 
   const tree = buildTree(topics.data);
   const selected = topics.data.find((topic) => topic.id === topicId);
@@ -28,14 +29,14 @@ export default function TopicsPage() {
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[16rem_1fr]">
+    <div className="grid gap-12 md:grid-cols-[18rem_1fr]">
       <aside>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">Topics</h2>
           <button
             type="button"
             onClick={() => setAddingRoot(true)}
-            className="text-sm text-gray-600 hover:text-gray-900"
+            className="text-base text-ink-muted hover:text-ink"
           >
             + New topic
           </button>
@@ -65,7 +66,7 @@ export default function TopicsPage() {
           <TopicTree nodes={tree} />
         ) : (
           !addingRoot && (
-            <p className="text-sm text-gray-500">
+            <p className="text-base text-ink-muted">
               No topics yet. Start with something like JavaScript.
             </p>
           )
@@ -81,7 +82,7 @@ export default function TopicsPage() {
             onDelete={() => handleDelete(selected)}
           />
         ) : (
-          <p className="text-gray-500">Pick a topic on the left, or create a new one.</p>
+          <EmptyState>Pick a topic on the left, or create a new one.</EmptyState>
         )}
       </section>
     </div>
@@ -103,10 +104,10 @@ function TopicDetails({
 
   return (
     <div>
-      {parents.length > 0 && <p className="text-sm text-gray-500">{parents.join(' / ')}</p>}
-      <h1 className="text-2xl font-bold">{topic.name}</h1>
-      <p className="mt-1 text-sm text-gray-600">
-        {topic._count.notes} notes · {topic._count.cards} cards
+      {parents.length > 0 && <p className="text-base text-ink-muted">{parents.join(' / ')}</p>}
+      <h1 className="text-3xl font-semibold">{topic.name}</h1>
+      <p className="mt-1 text-base text-ink-muted">
+        {plural(topic._count.notes, 'note')}, {plural(topic._count.cards, 'card')}
       </p>
 
       <div className="mt-8">
@@ -117,10 +118,14 @@ function TopicDetails({
         type="button"
         onClick={onDelete}
         disabled={deleting}
-        className="mt-8 text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
+        className="mt-8 text-base text-rust hover:text-rust-dark disabled:opacity-50"
       >
         Delete topic
       </button>
     </div>
   );
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
