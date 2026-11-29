@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout';
 import RequireAuth from './components/RequireAuth';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
+import TopicsPage from './pages/TopicsPage';
 
 export default function App() {
   return (
@@ -13,6 +14,8 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/topics" element={<TopicsPage />} />
+          <Route path="/topics/:topicId" element={<TopicsPage />} />
         </Route>
       </Route>
 

@@ -11,7 +11,7 @@ I built it for my own interview prep and use it every day.
 - [x] Database schema: users, topics, notes, cards, reviews
 - [x] Spaced-repetition scheduler (simplified SM-2) with unit tests
 - [x] Sign up, log in, log out, plus a one-click demo account
-- [ ] Nested topics (JavaScript → Closures)
+- [x] Nested topics (JavaScript → Closures): add, rename, delete
 - [ ] Markdown notes with live preview and code highlighting
 - [ ] Flashcards, including "make card from selected text"
 - [ ] Daily review session (Again / Hard / Good / Easy, keyboard shortcuts)
@@ -41,7 +41,8 @@ prepdeck/
 │   └── src/
 │       ├── auth/useAuth.ts   current user, login/register/demo/logout
 │       ├── components/       layout, route guard, form field
-│       ├── pages/            AuthPage, DashboardPage
+│       ├── pages/            AuthPage, DashboardPage, TopicsPage
+│       ├── topics/           topic tree, hooks, name form
 │       └── lib/api.ts
 └── server/
     ├── prisma/
@@ -50,6 +51,7 @@ prepdeck/
     └── src/
         ├── app.ts
         ├── auth/             routes, session cookie, requireAuth
+        ├── topics/           CRUD routes, cycle check (+ tests)
         └── lib/sm2.ts        scheduler (+ tests)
 ```
 
