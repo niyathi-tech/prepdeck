@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import NoteList from '../notes/NoteList';
 import { buildTree, topicPath } from '../topics/buildTree';
 import TopicNameForm from '../topics/TopicNameForm';
 import TopicTree from '../topics/TopicTree';
@@ -108,8 +109,8 @@ function TopicDetails({
         {topic._count.notes} notes · {topic._count.cards} cards
       </p>
 
-      <div className="mt-8 rounded-md border border-dashed border-gray-300 p-6 text-gray-500">
-        Notes for this topic are coming next.
+      <div className="mt-8">
+        <NoteList topicId={topic.id} />
       </div>
 
       <button
