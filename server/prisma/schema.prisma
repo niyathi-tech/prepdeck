@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  isDemo       Boolean  @default(false) @map("is_demo")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  topics  Topic[]
+  notes   Note[]
+  cards   Card[]
+  reviews Review[]
+
+  @@map("users")
+}
+
+/// Topics can nest: JavaScript -> Closures
+model Topic {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  parentId  String?  @map("parent_id")
+  name      String
+  isPublic  Boolean  @default(false) @map("is_public")
+  shareSlug String?  @unique @map("share_slug")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent   Topic?  @relation("TopicTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Topic[] @relation("TopicTree")
+  notes    Note[]
+  cards    Card[]
+
+  @@index([userId])
+  @@index([parentId])
+  @@map("topics")
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  topicId   String   @map("topic_id")
+  title     String
+  contentMd String   @default("") @map("content_md")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  cards Card[]
+
+  @@index([userId, topicId])
+  @@map("notes")
+}
+
+/// Scheduling fields follow a simplified SM-2 (see src/lib/sm2.ts)
+model Card {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  topicId      String   @map("topic_id")
+  noteId       String?  @map("note_id")
+  front        String
+  back         String
+  ease         Float    @default(2.5)
+  intervalDays Int      @default(0) @map("interval_days")
+  repetitions  Int      @default(0)
+  dueAt        DateTime @default(now()) @map("due_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic   Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  note    Note?    @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  reviews Review[]
+
+  @@index([userId, dueAt])
+  @@map("cards")
+}
+
+enum Rating {
+  again
+  hard
+  good
+  easy
+}
+
+/// Append-only log of every review: powers streaks, stats and mastery charts
+model Review {
+  id             String   @id @default(cuid())
+  cardId         String   @map("card_id")
+  userId         String   @map("user_id")
+  rating         Rating
+  intervalBefore Int      @map("interval_before")
+  intervalAfter  Int      @map("interval_after")
+  reviewedAt     DateTime @default(now()) @map("reviewed_at")
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, reviewedAt])
+  @@map("reviews")
+}
