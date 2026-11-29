@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { prisma } from '../db.js';
+import { createDemoUser, deleteExpiredDemoUsers } from '../demo/demo-user.js';
 import { currentUserId, requireAuth } from './require-auth.js';
 import { endSession, startSession } from './session.js';
 
@@ -68,12 +69,8 @@ authRouter.post('/login', authLimiter, async (req, res) => {
 });
 
 authRouter.post('/demo', authLimiter, async (_req, res) => {
-  const demoUser = await prisma.user.findFirst({ where: { isDemo: true }, select: publicUser });
-
-  if (!demoUser) {
-    res.status(503).json({ error: 'The demo account is not set up yet' });
-    return;
-  }
+  await deleteExpiredDemoUsers();
+  const demoUser = await createDemoUser();
 
   startSession(res, demoUser.id);
   res.json({ user: demoUser });
