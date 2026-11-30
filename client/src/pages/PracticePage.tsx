@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import EmptyState from '../components/EmptyState';
 import Loader from '../components/Loader';
 import Sprout from '../components/Sprout';
-import Markdown, { InlineMarkdown } from '../notes/Markdown';
+import InlineMarkdown from '../notes/InlineMarkdown';
+import Markdown from '../notes/Markdown';
 import {
   formatInterval,
   useRateCard,

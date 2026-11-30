@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import EmptyState from '../components/EmptyState';
 import { EyeIcon, EyeOffIcon, PencilIcon, TrashIcon } from '../components/icons';
-import Markdown, { InlineMarkdown } from '../notes/Markdown';
+import InlineMarkdown from '../notes/InlineMarkdown';
+import Markdown from '../notes/Markdown';
 import CardForm from './CardForm';
 import { useCards, useCreateCard, useDeleteCard, useUpdateCard, type Card } from './useCards';
 import Loader from '../components/Loader';
@@ -105,7 +106,7 @@ function CardItem({ card }: { card: Card }) {
       </button>
 
       <div id={answerId} hidden={!revealed} className="border-t border-line px-5 py-4">
-        <Markdown>{card.back}</Markdown>
+        {revealed && <Markdown>{card.back}</Markdown>}
       </div>
 
       <div className="mt-auto flex justify-end gap-1 px-3 pb-3">
