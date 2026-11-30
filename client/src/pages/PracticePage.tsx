@@ -12,6 +12,7 @@ import {
   type QueueCard,
   type Rating,
 } from '../review/useReview';
+import { usePageTitle } from '../lib/usePageTitle';
 
 const RATINGS: { rating: Rating; label: string; key: string }[] = [
   { rating: 'again', label: 'Again', key: '1' },
@@ -22,6 +23,7 @@ const RATINGS: { rating: Rating; label: string; key: string }[] = [
 
 export default function PracticePage() {
   const session = useReviewSession();
+  usePageTitle('Practice');
 
   if (session.isPending) return <Loader label="Getting your cards ready" />;
   if (session.isError) return <p className="text-rust">{session.error.message}</p>;

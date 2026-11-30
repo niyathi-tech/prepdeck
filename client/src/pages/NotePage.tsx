@@ -6,12 +6,14 @@ import { useCreateCard } from '../cards/useCards';
 import Markdown from '../notes/Markdown';
 import { useDeleteNote, useNote, useSaveNote, type Note } from '../notes/useNotes';
 import Loader from '../components/Loader';
+import { usePageTitle } from '../lib/usePageTitle';
 
 const SAVE_DELAY_MS = 800;
 
 export default function NotePage() {
   const { noteId = '' } = useParams();
   const note = useNote(noteId);
+  usePageTitle(note.data?.title ?? 'Note');
 
   if (note.isPending) return <Loader label="Loading note" />;
   if (note.isError) return <p className="text-rust">{note.error.message}</p>;
@@ -165,6 +167,7 @@ function NoteEditor({ note }: { note: Note }) {
 
       {editing ? (
         <>
+          <h1 className="sr-only">Editing: {title}</h1>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}

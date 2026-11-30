@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { useDemoLogin, useLogin, useMe, useRegister } from '../auth/useAuth';
 import Field from '../components/Field';
 import Sprout from '../components/Sprout';
+import { usePageTitle } from '../lib/usePageTitle';
 
 type Mode = 'login' | 'register';
 
@@ -12,6 +13,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const register = useRegister();
   const demo = useDemoLogin();
   const location = useLocation();
+  usePageTitle(mode === 'register' ? 'Sign up' : 'Log in');
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

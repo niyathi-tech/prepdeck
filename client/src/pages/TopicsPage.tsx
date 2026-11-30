@@ -8,11 +8,13 @@ import TopicNameForm from '../topics/TopicNameForm';
 import TopicTree from '../topics/TopicTree';
 import { useCreateTopic, useDeleteTopic, useTopics, type Topic } from '../topics/useTopics';
 import Loader from '../components/Loader';
+import { usePageTitle } from '../lib/usePageTitle';
 
 export default function TopicsPage() {
   const { topicId } = useParams();
   const navigate = useNavigate();
   const topics = useTopics();
+  usePageTitle(topics.data?.find((t) => t.id === topicId)?.name ?? 'Topics');
   const createTopic = useCreateTopic();
   const deleteTopic = useDeleteTopic();
   const [addingRoot, setAddingRoot] = useState(false);
@@ -34,7 +36,7 @@ export default function TopicsPage() {
     <div className="grid gap-12 md:grid-cols-[18rem_1fr]">
       <aside>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold">Topics</h2>
+          <h1 className="font-sans text-lg font-semibold tracking-normal">Topics</h1>
           <button
             type="button"
             onClick={() => setAddingRoot(true)}
@@ -107,15 +109,15 @@ function TopicDetails({
   return (
     <div>
       {parents.length > 0 && <p className="text-base text-ink-muted">{parents.join(' / ')}</p>}
-      <h1 className="text-3xl font-semibold">{topic.name}</h1>
+      <h2 className="font-serif text-3xl font-semibold">{topic.name}</h2>
       <p className="mt-1 text-base text-ink-muted">
         {plural(topic._count.notes, 'note')}, {plural(topic._count.cards, 'card')}
       </p>
 
       <section aria-labelledby="notes-heading" className="mt-10">
-        <h2 id="notes-heading" className="mb-4 font-serif text-xl font-semibold">
+        <h3 id="notes-heading" className="mb-4 font-serif text-xl font-semibold">
           Notes
-        </h2>
+        </h3>
         <NoteList topicId={topic.id} />
       </section>
 

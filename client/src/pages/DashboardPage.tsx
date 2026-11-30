@@ -2,10 +2,12 @@ import { Link } from 'react-router';
 import { useMe } from '../auth/useAuth';
 import { useDueCount } from '../review/useReview';
 import Loader from '../components/Loader';
+import { usePageTitle } from '../lib/usePageTitle';
 
 export default function DashboardPage() {
   const { data: user } = useMe();
   const { data: dueCount } = useDueCount();
+  usePageTitle('Dashboard');
 
   return (
     <section className="max-w-2xl">
