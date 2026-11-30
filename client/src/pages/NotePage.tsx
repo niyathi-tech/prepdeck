@@ -1,6 +1,7 @@
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import CardForm from '../cards/CardForm';
+import { PencilIcon } from '../components/icons';
 import { useCreateCard } from '../cards/useCards';
 import Markdown from '../notes/Markdown';
 import { useDeleteNote, useNote, useSaveNote, type Note } from '../notes/useNotes';
@@ -28,6 +29,7 @@ function NoteEditor({ note }: { note: Note }) {
   const [cardAdded, setCardAdded] = useState(false);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.contentMd);
+  const [editing, setEditing] = useState(!note.contentMd.trim());
 
   const { mutate: save } = saveNote;
   const isDirty = title.trim() !== note.title || content !== note.contentMd;
@@ -40,6 +42,21 @@ function NoteEditor({ note }: { note: Note }) {
     );
     return () => clearTimeout(timer);
   }, [title, content, isDirty, save]);
+
+  useEffect(() => {
+    if (editing) return;
+
+    function handleKey(event: KeyboardEvent) {
+      const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea');
+      if (event.key === 'e' && !typing && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        setEditing(true);
+      }
+    }
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [editing]);
 
   function handleDelete() {
     if (!window.confirm(`Delete "${note.title}"?`)) return;
@@ -65,94 +82,134 @@ function NoteEditor({ note }: { note: Note }) {
   else if (saveNote.isError) status = "Couldn't save. Will retry when you type.";
   else if (isDirty) status = 'Unsaved changes';
 
+  const cardForm = cardDraft !== null && (
+    <div className="mt-6">
+      <CardForm
+        initialBack={cardDraft}
+        submitLabel="Add card"
+        saving={createCard.isPending}
+        error={createCard.error?.message}
+        onCancel={() => setCardDraft(null)}
+        onSubmit={(card) =>
+          createCard.mutate(
+            { ...card, topicId: note.topicId, noteId: note.id },
+            {
+              onSuccess: () => {
+                setCardDraft(null);
+                setCardAdded(true);
+              },
+            },
+          )
+        }
+      />
+    </div>
+  );
+
+  const makeCardButton = (
+    <button
+      type="button"
+      onClick={startCard}
+      className={`rounded-lg bg-blush-100 px-4 py-2 font-medium text-blush hover:bg-blush-50 ${selection && cardDraft === null ? '' : 'invisible'}`}
+    >
+      Make card from selection
+    </button>
+  );
+
   return (
     <div>
-      <div className="flex items-center justify-between text-base">
+      <div className="flex flex-wrap items-center justify-between gap-4 text-base">
         <Link to={`/topics/${note.topicId}`} className="text-ink-muted hover:text-ink">
           ← Back to topic
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-4">
           {cardAdded && (
             <span role="status" className="text-moss">
               Card added
             </span>
           )}
-          <button
-            type="button"
-            onClick={startCard}
-            disabled={!selection || cardDraft !== null}
-            title={selection ? undefined : 'Select some text in the note first'}
-            className="rounded-lg bg-blush-100 px-4 py-2 font-medium text-blush hover:bg-blush-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Make card from selection
-          </button>
+          {makeCardButton}
           <span role="status" className={saveNote.isError ? 'text-rust' : 'text-ink-muted'}>
-            {status}
+            {editing || status !== 'Saved' ? status : ''}
           </span>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleteNote.isPending}
-            className="text-rust hover:text-rust-dark disabled:opacity-50"
-          >
-            Delete
-          </button>
-        </div>
-      </div>
-
-      <input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        aria-label="Note title"
-        maxLength={120}
-        className="mt-6 w-full bg-transparent font-serif text-4xl font-semibold"
-      />
-
-      {cardDraft !== null && (
-        <div className="mt-6">
-          <CardForm
-            initialBack={cardDraft}
-            submitLabel="Add card"
-            saving={createCard.isPending}
-            error={createCard.error?.message}
-            onCancel={() => setCardDraft(null)}
-            onSubmit={(card) =>
-              createCard.mutate(
-                { ...card, topicId: note.topicId, noteId: note.id },
-                {
-                  onSuccess: () => {
-                    setCardDraft(null);
-                    setCardAdded(true);
-                  },
-                },
-              )
-            }
-          />
-        </div>
-      )}
-
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          onSelect={readTextareaSelection}
-          aria-label="Note content (Markdown)"
-          placeholder={'Write in Markdown.\n\n```js\n// code blocks get highlighted\n```'}
-          spellCheck
-          className="min-h-[60vh] w-full resize-y rounded-xl border border-edge bg-surface p-6 font-mono text-base"
-        />
-        <div
-          onMouseUp={readPreviewSelection}
-          onKeyUp={readPreviewSelection}
-          className="min-h-[60vh] rounded-xl border border-line bg-surface p-6"
-        >
-          {content.trim() ? (
-            <Markdown>{content}</Markdown>
+          {editing ? (
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-lg bg-moss px-4 py-2 font-medium text-white hover:bg-moss-dark"
+            >
+              Done
+            </button>
           ) : (
-            <p className="text-base text-ink-muted">Preview shows up here.</p>
+            <>
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                aria-keyshortcuts="e"
+                className="flex items-center gap-2 rounded-lg border border-edge px-4 py-2 font-medium hover:bg-moss-50"
+              >
+                <PencilIcon className="h-[18px] w-[18px]" />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleteNote.isPending}
+                className="text-rust hover:text-rust-dark disabled:opacity-50"
+              >
+                Delete
+              </button>
+            </>
           )}
         </div>
       </div>
+
+      {editing ? (
+        <>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-label="Note title"
+            maxLength={120}
+            className="mt-6 w-full bg-transparent py-1 font-serif text-4xl leading-[1.3] font-semibold"
+          />
+          {cardForm}
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <textarea
+              autoFocus
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              onSelect={readTextareaSelection}
+              aria-label="Note content (Markdown)"
+              placeholder={'Write in Markdown.\n\n```js\n// code blocks get highlighted\n```'}
+              spellCheck
+              className="min-h-[60vh] w-full resize-y rounded-xl border border-edge bg-surface p-6 font-mono text-base"
+            />
+            <div
+              onMouseUp={readPreviewSelection}
+              onKeyUp={readPreviewSelection}
+              className="min-h-[60vh] rounded-xl border border-line bg-surface p-6"
+            >
+              {content.trim() ? (
+                <Markdown>{content}</Markdown>
+              ) : (
+                <p className="text-base text-ink-muted">Preview shows up here.</p>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <article
+          onMouseUp={readPreviewSelection}
+          onKeyUp={readPreviewSelection}
+          className="mx-auto mt-10 max-w-[70ch]"
+        >
+          <h1 className="text-4xl">{title}</h1>
+          {cardForm}
+          <div className="mt-8">
+            <Markdown size="lg">{content}</Markdown>
+          </div>
+        </article>
+      )}
     </div>
   );
 }
