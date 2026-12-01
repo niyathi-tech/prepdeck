@@ -47,7 +47,7 @@ function TopicItem({ node }: { node: TopicNode }) {
             {node.name}
           </NavLink>
           {/* Floats over the name on desktop, so it only covers text while you hover */}
-          <div className="flex shrink-0 gap-1 transition-opacity md:absolute md:top-0.5 md:right-0.5 md:rounded-lg md:bg-surface md:pointer-events-none md:opacity-0 md:shadow-sm md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
+          <div className="flex shrink-0 gap-1 transition-opacity md:absolute md:top-1 md:right-1 md:pointer-events-none md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
             <IconButton
               label={`Add a subtopic to ${node.name}`}
               onClick={() => setEditing('add-child')}
@@ -96,7 +96,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted hover:bg-moss-100 hover:text-ink"
+      className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink-muted shadow-sm hover:bg-moss-100 hover:text-ink"
     >
       {children}
     </button>
