@@ -6,6 +6,35 @@ import Sprout from './Sprout';
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? 'font-medium text-ink' : 'text-ink-muted hover:text-ink';
 
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center justify-center gap-1.5 py-4 ${isActive ? 'font-medium text-moss' : 'text-ink-muted'}`;
+
+function NavLinks({ dueCount, tabs = false }: { dueCount?: number; tabs?: boolean }) {
+  const className = tabs ? tabClass : navLinkClass;
+
+  return (
+    <>
+      <NavLink to="/" end className={className}>
+        Dashboard
+      </NavLink>
+      <NavLink to="/topics" className={className}>
+        Topics
+      </NavLink>
+      <NavLink to="/practice" className={className}>
+        Practice
+        {!!dueCount && (
+          <span
+            className={`rounded-full bg-blush-100 px-2 py-0.5 text-sm text-blush ${tabs ? '' : 'ml-1.5'}`}
+          >
+            {dueCount}
+            <span className="sr-only"> cards due</span>
+          </span>
+        )}
+      </NavLink>
+    </>
+  );
+}
+
 export default function AppLayout() {
   const { data: user } = useMe();
   const logout = useLogout();
@@ -20,39 +49,25 @@ export default function AppLayout() {
         Skip to content
       </a>
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-8">
             <Link
               to="/"
-              className="flex items-center gap-2 font-serif text-2xl font-semibold text-moss"
+              className="flex items-center gap-2 font-serif text-xl font-semibold text-moss sm:text-2xl"
             >
-              <Sprout className="h-8 w-8" />
+              <Sprout className="h-7 w-7 sm:h-8 sm:w-8" />
               PrepDeck
             </Link>
-            <nav aria-label="Main" className="flex gap-6 text-base">
-              <NavLink to="/" end className={navLinkClass}>
-                Dashboard
-              </NavLink>
-              <NavLink to="/topics" className={navLinkClass}>
-                Topics
-              </NavLink>
-              <NavLink to="/practice" className={navLinkClass}>
-                Practice
-                {!!dueCount && (
-                  <span className="ml-1.5 rounded-full bg-blush-100 px-2 py-0.5 text-sm text-blush">
-                    {dueCount}
-                    <span className="sr-only"> cards due</span>
-                  </span>
-                )}
-              </NavLink>
+            <nav aria-label="Main" className="hidden gap-6 text-base md:flex">
+              <NavLinks dueCount={dueCount} />
             </nav>
           </div>
 
-          <div className="flex items-center gap-6 text-base">
+          <div className="flex items-center gap-4 text-base sm:gap-6">
             {user?.isDemo && (
               <span className="rounded-full bg-blush-100 px-3 py-1 text-blush">Demo</span>
             )}
-            {!user?.isDemo && <span className="text-ink-muted">{user?.name}</span>}
+            {!user?.isDemo && <span className="hidden text-ink-muted sm:inline">{user?.name}</span>}
             <button
               type="button"
               onClick={() => logout.mutate()}
@@ -65,9 +80,16 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-6xl px-6 py-14">
+      <main id="main" className="mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 md:py-14">
         <Outlet />
       </main>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <NavLinks dueCount={dueCount} tabs />
+      </nav>
     </div>
   );
 }

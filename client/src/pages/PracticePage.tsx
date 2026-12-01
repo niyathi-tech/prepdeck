@@ -88,7 +88,7 @@ function PracticeSession({ initialCards }: { initialCards: QueueCard[] }) {
     return (
       <div className="mx-auto max-w-xl text-center">
         <Sprout className="mx-auto h-20 w-20" />
-        <h1 className="mt-6 text-4xl">All done for today</h1>
+        <h1 className="mt-6 text-3xl sm:text-4xl">All done for today</h1>
         <p className="mt-3 text-ink-muted">
           You went through {doneCount} {doneCount === 1 ? 'card' : 'cards'}. See you tomorrow.
         </p>
@@ -124,16 +124,16 @@ function PracticeSession({ initialCards }: { initialCards: QueueCard[] }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between text-ink-muted">
-        <span>{card.topicName}</span>
-        <span>{queue.length} left</span>
+      <div className="flex items-center justify-between gap-4 text-ink-muted">
+        <span className="truncate">{card.topicName}</span>
+        <span className="shrink-0">{queue.length} left</span>
       </div>
 
       <article
         aria-live="polite"
-        className="mt-4 min-h-[18rem] rounded-2xl border border-line bg-surface p-8"
+        className="mt-4 min-h-[14rem] rounded-2xl border border-line bg-surface p-5 break-words sm:min-h-[18rem] sm:p-8"
       >
-        <h1 className="text-3xl leading-snug">
+        <h1 className="text-2xl leading-snug sm:text-3xl">
           <InlineMarkdown>{card.front}</InlineMarkdown>
         </h1>
         {revealed && (
@@ -186,7 +186,7 @@ function PracticeSession({ initialCards }: { initialCards: QueueCard[] }) {
             Show answer
           </button>
         )}
-        <p className="mt-4 text-center text-sm text-ink-muted">
+        <p className="mt-4 text-center text-sm text-ink-muted max-md:hidden">
           Space shows the answer. Keys 1 to 4 rate it.
         </p>
       </div>

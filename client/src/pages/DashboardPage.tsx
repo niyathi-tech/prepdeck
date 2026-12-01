@@ -11,7 +11,7 @@ export default function DashboardPage() {
 
   return (
     <section className="max-w-2xl">
-      <h1 className="text-4xl">Hi, {user?.name}</h1>
+      <h1 className="text-3xl sm:text-4xl">Hi, {user?.name}</h1>
 
       {dueCount === undefined ? (
         <Loader compact label="Checking what's due" />

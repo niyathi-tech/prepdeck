@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import CardList from '../cards/CardList';
 import EmptyState from '../components/EmptyState';
 import NoteList from '../notes/NoteList';
@@ -34,7 +34,7 @@ export default function TopicsPage() {
 
   return (
     <div className="grid gap-12 md:grid-cols-[18rem_1fr]">
-      <aside>
+      <aside className={selected ? 'max-md:hidden' : ''}>
         <div className="mb-4 flex items-center justify-between">
           <h1 className="font-sans text-lg font-semibold tracking-normal">Topics</h1>
           <button
@@ -77,7 +77,7 @@ export default function TopicsPage() {
         )}
       </aside>
 
-      <section>
+      <section className={selected ? '' : 'max-md:hidden'}>
         {selected ? (
           <TopicDetails
             topic={selected}
@@ -108,8 +108,11 @@ function TopicDetails({
 
   return (
     <div>
+      <Link to="/topics" className="mb-4 inline-block text-ink-muted hover:text-ink md:hidden">
+        ← All topics
+      </Link>
       {parents.length > 0 && <p className="text-base text-ink-muted">{parents.join(' / ')}</p>}
-      <h2 className="font-serif text-3xl font-semibold">{topic.name}</h2>
+      <h2 className="font-serif text-2xl font-semibold break-words sm:text-3xl">{topic.name}</h2>
       <p className="mt-1 text-base text-ink-muted">
         {plural(topic._count.notes, 'note')}, {plural(topic._count.cards, 'card')}
       </p>

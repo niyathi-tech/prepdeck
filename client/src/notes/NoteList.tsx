@@ -26,7 +26,7 @@ export default function NoteList({ topicId }: { topicId: string }) {
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="New note title, e.g. Event loop"
+          placeholder="New note, e.g. Event loop"
           aria-label="New note title"
           maxLength={120}
           className="min-w-0 flex-1 rounded-lg border border-edge bg-surface px-4 py-2.5 text-base"
@@ -54,10 +54,10 @@ export default function NoteList({ topicId }: { topicId: string }) {
             <li key={note.id}>
               <Link
                 to={`/notes/${note.id}`}
-                className="flex items-center justify-between px-5 py-4 hover:bg-moss-50"
+                className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-moss-50 sm:px-5"
               >
-                <span className="font-medium">{note.title}</span>
-                <span className="text-sm text-ink-muted">
+                <span className="min-w-0 font-medium break-words">{note.title}</span>
+                <span className="shrink-0 text-sm text-ink-muted">
                   {new Date(note.updatedAt).toLocaleDateString()}
                 </span>
               </Link>

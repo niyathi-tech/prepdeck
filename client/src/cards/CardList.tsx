@@ -94,9 +94,9 @@ function CardItem({ card }: { card: Card }) {
         onClick={() => setRevealed((open) => !open)}
         aria-expanded={revealed}
         aria-controls={answerId}
-        className="flex items-start justify-between gap-3 rounded-2xl p-5 text-left hover:bg-moss-50"
+        className="flex items-start justify-between gap-3 rounded-2xl p-4 text-left break-words hover:bg-moss-50 sm:p-5"
       >
-        <span className="font-medium leading-snug">
+        <span className="min-w-0 font-medium leading-snug">
           <InlineMarkdown>{card.front}</InlineMarkdown>
         </span>
         <span className="mt-0.5 shrink-0 text-ink-muted">
@@ -105,7 +105,11 @@ function CardItem({ card }: { card: Card }) {
         </span>
       </button>
 
-      <div id={answerId} hidden={!revealed} className="border-t border-line px-5 py-4">
+      <div
+        id={answerId}
+        hidden={!revealed}
+        className="border-t border-line px-4 py-4 break-words sm:px-5"
+      >
         {revealed && <Markdown>{card.back}</Markdown>}
       </div>
 
@@ -115,7 +119,7 @@ function CardItem({ card }: { card: Card }) {
           onClick={() => setEditing(true)}
           aria-label={`Edit card: ${question}`}
           title="Edit"
-          className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted hover:bg-moss-50 hover:text-ink"
+          className="grid h-10 w-10 place-items-center rounded-lg text-ink-muted hover:bg-moss-50 hover:text-ink"
         >
           <PencilIcon className="h-[18px] w-[18px]" />
         </button>
@@ -125,7 +129,7 @@ function CardItem({ card }: { card: Card }) {
           onClick={() => window.confirm('Delete this card?') && deleteCard.mutate()}
           aria-label={`Delete card: ${question}`}
           title="Delete"
-          className="grid h-9 w-9 place-items-center rounded-lg text-ink-muted hover:bg-blush-50 hover:text-rust disabled:opacity-50"
+          className="grid h-10 w-10 place-items-center rounded-lg text-ink-muted hover:bg-blush-50 hover:text-rust disabled:opacity-50"
         >
           <TrashIcon className="h-[18px] w-[18px]" />
         </button>

@@ -34,13 +34,15 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-lichen px-6">
+    <main className="flex min-h-screen items-center justify-center bg-lichen px-5 py-10">
       <div className="w-full max-w-md">
         <p className="flex items-center gap-2 font-serif text-3xl font-semibold text-moss">
           <Sprout className="h-11 w-11" />
           PrepDeck
         </p>
-        <h1 className="mt-8 text-4xl">{isRegister ? 'Start your deck' : 'Welcome back'}</h1>
+        <h1 className="mt-8 text-3xl sm:text-4xl">
+          {isRegister ? 'Start your deck' : 'Welcome back'}
+        </h1>
         <p className="mt-2 text-ink-muted">
           {isRegister
             ? 'Notes and flashcards for interview prep, practised a little each day.'

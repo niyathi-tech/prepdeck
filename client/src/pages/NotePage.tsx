@@ -111,7 +111,7 @@ function NoteEditor({ note }: { note: Note }) {
     <button
       type="button"
       onClick={startCard}
-      className={`rounded-lg bg-blush-100 px-4 py-2 font-medium text-blush hover:bg-blush-50 ${selection && cardDraft === null ? '' : 'invisible'}`}
+      className={`rounded-lg bg-blush-100 px-4 py-2 font-medium text-blush hover:bg-blush-50 ${selection && cardDraft === null ? '' : 'invisible max-md:hidden'}`}
     >
       Make card from selection
     </button>
@@ -173,7 +173,7 @@ function NoteEditor({ note }: { note: Note }) {
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Note title"
             maxLength={120}
-            className="mt-6 w-full bg-transparent py-1 font-serif text-4xl leading-[1.3] font-semibold"
+            className="mt-6 w-full bg-transparent py-1 font-serif text-3xl leading-[1.3] font-semibold sm:text-4xl"
           />
           {cardForm}
           <div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -185,12 +185,12 @@ function NoteEditor({ note }: { note: Note }) {
               aria-label="Note content (Markdown)"
               placeholder={'Write in Markdown.\n\n```js\n// code blocks get highlighted\n```'}
               spellCheck
-              className="min-h-[60vh] w-full resize-y rounded-xl border border-edge bg-surface p-6 font-mono text-base"
+              className="min-h-[60vh] w-full resize-y rounded-xl border border-edge bg-surface p-4 font-mono text-base sm:p-6"
             />
             <div
               onMouseUp={readPreviewSelection}
               onKeyUp={readPreviewSelection}
-              className="min-h-[60vh] rounded-xl border border-line bg-surface p-6"
+              className="min-h-[60vh] rounded-xl border border-line bg-surface p-6 max-md:hidden"
             >
               {content.trim() ? (
                 <Markdown>{content}</Markdown>
@@ -204,9 +204,9 @@ function NoteEditor({ note }: { note: Note }) {
         <article
           onMouseUp={readPreviewSelection}
           onKeyUp={readPreviewSelection}
-          className="mx-auto mt-10 max-w-[70ch]"
+          className="mx-auto mt-8 max-w-[70ch] break-words md:mt-10"
         >
-          <h1 className="text-4xl">{title}</h1>
+          <h1 className="text-3xl sm:text-4xl">{title}</h1>
           {cardForm}
           <div className="mt-8">
             <Markdown size="lg">{content}</Markdown>

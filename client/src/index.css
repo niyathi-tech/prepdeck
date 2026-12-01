@@ -82,6 +82,15 @@
   }
 }
 
+/* iPhones zoom into fields with text under 16px. Unlayered so it beats text-sm */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+}
+
 /* Code highlighting in the app's palette; every colour passes WCAG AA on the code background */
 .hljs {
   background: transparent;
