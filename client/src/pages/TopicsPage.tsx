@@ -33,7 +33,7 @@ export default function TopicsPage() {
   }
 
   return (
-    <div className="grid gap-12 md:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 gap-12 md:grid-cols-[18rem_minmax(0,1fr)]">
       <aside className={selected ? 'max-md:hidden' : ''}>
         <div className="mb-4 flex items-center justify-between">
           <h1 className="font-sans text-lg font-semibold tracking-normal">Topics</h1>

@@ -35,18 +35,19 @@ function TopicItem({ node }: { node: TopicNode }) {
           onSave={(name) => renameTopic.mutate({ id: node.id, name }, { onSuccess: stopEditing })}
         />
       ) : (
-        <div className="group flex items-center gap-2">
+        <div className="group relative flex items-start gap-2">
           <NavLink
             to={`/topics/${node.id}`}
             className={({ isActive }) =>
-              `min-w-0 flex-1 truncate rounded-lg px-3 py-2 ${
+              `min-w-0 flex-1 rounded-lg px-3 py-2 break-words ${
                 isActive ? 'bg-blush-100 font-medium text-blush' : 'hover:bg-moss-50'
               }`
             }
           >
             {node.name}
           </NavLink>
-          <div className="flex shrink-0 gap-1 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+          {/* Floats over the name on desktop, so it only covers text while you hover */}
+          <div className="flex shrink-0 gap-1 transition-opacity md:absolute md:top-0.5 md:right-0.5 md:rounded-lg md:bg-surface md:pointer-events-none md:opacity-0 md:shadow-sm md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
             <IconButton
               label={`Add a subtopic to ${node.name}`}
               onClick={() => setEditing('add-child')}
