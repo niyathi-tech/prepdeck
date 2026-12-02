@@ -7,7 +7,7 @@ export default function RequireAuth() {
   const location = useLocation();
 
   if (me.isPending) {
-    return <Loader fullScreen />;
+    return <Loader />;
   }
 
   if (me.isError) {
