@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 
 export type Rating = 'again' | 'hard' | 'good' | 'easy';
@@ -14,11 +14,12 @@ export type QueueCard = {
 
 type Queue = { dueCount: number; cards: QueueCard[] };
 
+const COUNT_KEY = ['review', 'count'];
 const fetchQueue = () => api<Queue>('/review/queue');
 
 export function useDueCount() {
   return useQuery({
-    queryKey: ['review', 'count'],
+    queryKey: COUNT_KEY,
     queryFn: fetchQueue,
     select: (queue) => queue.dueCount,
     staleTime: 60 * 1000,
@@ -36,9 +37,19 @@ export function useReviewSession() {
 }
 
 export function useRateCard() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({ cardId, rating }: { cardId: string; rating: Rating }) =>
       api(`/review/${cardId}`, { method: 'POST', body: JSON.stringify({ rating }) }),
+    // Every rating moves the card out of today's pile (even "again", for 10 minutes),
+    // so the nav count can drop right away instead of waiting for a refetch
+    onMutate: () => {
+      queryClient.setQueryData<Queue>(COUNT_KEY, (queue) =>
+        queue ? { ...queue, dueCount: Math.max(0, queue.dueCount - 1) } : queue,
+      );
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: COUNT_KEY }),
   });
 }
 
