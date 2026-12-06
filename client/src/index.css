@@ -20,18 +20,24 @@
   --color-blush: #8e4459;
   --color-blush-50: #faeef0;
   --color-blush-100: #f3dde2;
+  --color-dew: #8ba6c1;
   --color-rust: #9c3f2b;
   --color-rust-dark: #7d3222;
 
-  --animate-sway: sway 2.4s ease-in-out infinite;
+  --animate-shower: shower 1.35s ease-in infinite both;
 
-  @keyframes sway {
-    0%,
-    100% {
-      transform: rotate(-5deg);
+  @keyframes shower {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
     }
-    50% {
-      transform: rotate(5deg);
+    15%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(22px);
+      opacity: 0;
     }
   }
 }
