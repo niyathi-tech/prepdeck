@@ -5,6 +5,7 @@ import { PencilIcon } from '../components/icons';
 import { useCreateCard } from '../cards/useCards';
 import Markdown from '../notes/Markdown';
 import MakeCardButton from '../notes/MakeCardButton';
+import NoteNav from '../notes/NoteNav';
 import { useSelectionInside } from '../notes/useSelectionInside';
 import { useDeleteNote, useNote, useSaveNote, type Note } from '../notes/useNotes';
 import Loader from '../components/Loader';
@@ -187,6 +188,7 @@ function NoteEditor({ note }: { note: Note }) {
             <div className="mt-8">
               <Markdown size="lg">{content}</Markdown>
             </div>
+            <NoteNav note={note} />
           </article>
         )}
       </div>

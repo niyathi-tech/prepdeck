@@ -16,19 +16,20 @@ const updateBody = z
   .object({ title: noteTitle.optional(), contentMd: noteContent.optional() })
   .refine((body) => body.title !== undefined || body.contentMd !== undefined, 'Nothing to update');
 
-const listSelect = { id: true, title: true, updatedAt: true } as const;
+const listSelect = { id: true, title: true, topicId: true, updatedAt: true } as const;
 
 export const notesRouter = Router();
 
 notesRouter.use(requireAuth);
 
+// Without ?topicId this lists every note, for moving between notes across subtopics
 notesRouter.get('/', async (req, res) => {
-  const topicId = z.string().parse(req.query.topicId);
+  const topicId = z.string().optional().parse(req.query.topicId);
 
   const notes = await prisma.note.findMany({
-    where: { topicId, userId: currentUserId(res) },
+    where: { userId: currentUserId(res), ...(topicId && { topicId }) },
     select: listSelect,
-    orderBy: { updatedAt: 'desc' },
+    orderBy: { title: 'asc' },
   });
 
   res.json({ notes });
