@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import CardList from '../cards/CardList';
 import EmptyState from '../components/EmptyState';
@@ -19,6 +19,11 @@ export default function TopicsPage() {
   const deleteTopic = useDeleteTopic();
   const [addingRoot, setAddingRoot] = useState(false);
 
+  // The sidebar scrolls on its own, so start each topic at the top of the page
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [topicId]);
+
   if (topics.isPending) return <Loader label="Loading topics" />;
   if (topics.isError) return <p className="text-rust">{topics.error.message}</p>;
 
@@ -34,7 +39,9 @@ export default function TopicsPage() {
 
   return (
     <div className="grid grid-cols-1 gap-12 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <aside className={selected ? 'max-md:hidden' : ''}>
+      <aside
+        className={`md:sticky md:top-6 md:-mx-1 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto md:px-1 ${selected ? 'max-md:hidden' : ''}`}
+      >
         <div className="mb-4 flex items-center justify-between">
           <h1 className="font-sans text-lg font-semibold tracking-normal">Topics</h1>
           <button
